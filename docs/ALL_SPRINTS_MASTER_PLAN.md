@@ -2,7 +2,7 @@
 
 ## Project
 
-**BetBot** — Full-stack sports betting analytics app (FastAPI + PostgreSQL + Angular 19 + NgRx Signals + ML)
+**BetBot** — Full-stack sports betting analytics app (FastAPI + PostgreSQL + Angular 21 + NgRx Signals + ML)
 
 ---
 

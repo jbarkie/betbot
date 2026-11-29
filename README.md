@@ -1,6 +1,6 @@
 # BetBot
 
-BetBot is a full-stack sports betting application that allows users to view and analyze the latest odds of games across the NBA, MLB, NFL, and NHL using machine learning. The application consists of a backend API built with Python and FastAPI, a frontend client built with Angular 19, and a machine learning module for data collection and predictive analytics. The project is still in development.
+BetBot is a full-stack sports betting application that allows users to view and analyze the latest odds of games across the NBA, MLB, NFL, and NHL using machine learning. The application consists of a backend API built with Python and FastAPI, a frontend client built with Angular 21, and a machine learning module for data collection and predictive analytics. The project is still in development.
 
 ## Features
 
@@ -220,11 +220,11 @@ pytest machine_learning/tests/test_train_mlb_model.py -v
 
 ## Frontend Client
 
-The frontend client is built with Angular 19 (standalone components) and provides a responsive user interface for viewing and analyzing sports odds and ML predictions across all supported leagues.
+The frontend client is built with Angular 21 (standalone components) and provides a responsive user interface for viewing and analyzing sports odds and ML predictions across all supported leagues.
 
 ### Technologies Used
 
-- Angular 19 (standalone components, no NgModules)
+- Angular 21 (standalone components, no NgModules)
 - TypeScript
 - HTML
 - Tailwind CSS
@@ -471,7 +471,7 @@ betbot/
 │   │   └── ml_config.py         # ML configuration
 │   ├── tests/                   # pytest test suite
 │   └── docs/                    # API documentation
-├── frontend/                     # Angular 19 frontend
+├── frontend/                     # Angular 21 frontend
 │   ├── src/
 │   │   ├── app/
 │   │   │   ├── components/      # Feature components (nba, mlb, nfl, nhl)

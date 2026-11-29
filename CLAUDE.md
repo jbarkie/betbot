@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 BetBot is a full-stack sports betting application displaying and analyzing odds for NBA, MLB, NFL, and NHL games using machine learning:
 
 1. **Backend API** (`api/`) - FastAPI + PostgreSQL
-2. **Frontend Client** (`frontend/`) - Angular 19 + NgRx Signals
+2. **Frontend Client** (`frontend/`) - Angular 21 + NgRx Signals
 3. **Machine Learning** (`machine_learning/`) - Data collection, processing, and ML model analysis
 
 ## Development Commands
@@ -95,7 +95,7 @@ bash machine_learning/scripts/schedule_updates.sh
 
 ### Frontend (`frontend/src/app/`)
 
-- **Angular 19** standalone components (no NgModules)
+- **Angular 21** standalone components (no NgModules)
 - **NgRx Signals stores:** `auth.store.ts`, `sports.store.ts` (factory pattern via `createSportsStore(sport)`), `settings.store.ts`
 - **Components:** `components/` organized by feature; each sport has a dedicated component; shared: `game`, `games-list`, `nav-bar`, `page-header`, `alert-message`, `toast`
 - **Services:** `services/auth/`, `services/sports/`, `services/analytics/`, `services/theme/`

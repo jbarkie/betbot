@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 BetBot is a full-stack sports betting application displaying and analyzing odds for NBA, MLB, NFL, and NHL games using machine learning:
 
 1. **Backend API** (`api/`) - FastAPI + PostgreSQL
-2. **Frontend Client** (`frontend/`) - Angular 21 + NgRx Signals
+2. **Frontend Client** (`frontend/`) - Angular 22 + NgRx Signals
 3. **Machine Learning** (`machine_learning/`) - Data collection, processing, and ML model analysis
 
 ## Development Commands
@@ -95,7 +95,7 @@ bash machine_learning/scripts/schedule_updates.sh
 
 ### Frontend (`frontend/src/app/`)
 
-- **Angular 21** standalone components (no NgModules)
+- **Angular 22** standalone components (no NgModules)
 - **NgRx Signals stores:** `auth.store.ts`, `sports.store.ts` (factory pattern via `createSportsStore(sport)`), `settings.store.ts`
 - **Components:** `components/` organized by feature; each sport has a dedicated component; shared: `game`, `games-list`, `nav-bar`, `page-header`, `alert-message`, `toast`
 - **Services:** `services/auth/`, `services/sports/`, `services/analytics/`, `services/theme/`
@@ -185,7 +185,7 @@ session.close()
 
 ## CI/CD
 
-`.github/workflows/ci-cd.yml` runs on push/PR to `main`: backend tests (Python 3.9), frontend tests (Node 18), and a `migrations` job in parallel; `all-checks-passed` requires all three. `zizmor.yml` runs security analysis on workflow files.
+`.github/workflows/ci-cd.yml` runs on push/PR to `main`: backend tests (Python 3.9), frontend tests (Node 22), and a `migrations` job in parallel; `all-checks-passed` requires all three. `zizmor.yml` runs security analysis on workflow files.
 
 The `migrations` job runs against a disposable `postgres:14` service container with an explicit `DB_URL` in the workflow (not a secret). Steps, in order: `scripts/ci/assert_single_head.sh` (fails unless `alembic heads` reports exactly one head), `alembic upgrade head`, `alembic downgrade -1`, `alembic upgrade head`, `alembic check` (fails when a model changes without a migration). Rollback coverage is the latest migration only. The job also sets placeholder `ODDS_API_URL` and `SECRET_KEY` because Alembic's import chain runs `api/src/config.py`, which refuses to import without them.
 

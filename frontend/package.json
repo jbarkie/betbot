@@ -58,7 +58,7 @@
     "baseline-browser-mapping": "2.11.0",
     "source-map-js": "1.2.2",
     "ws": "8.23.0",
-    "postcss-selector-parser": "6.1.5",
+    "postcss-selector-parser": "6.1.6",
     "cross-spawn": "7.1.1",
     "esbuild": "0.28.1",
     "@jest/reporters": {
@@ -93,6 +93,12 @@
     },
     "test-exclude": {
       "brace-expansion": "1.1.22"
-    }
+    },
+    "semver@7": "7.8.6",
+    "semver@6": "6.3.2",
+    "hono": "4.13.28",
+    "parse5-html-rewriting-stream": "8.1.1",
+    "parse5-sax-parser": "8.0.1",
+    "parse5@8": "8.1.1"
   }
 }

@@ -1,5 +1,7 @@
 module.exports = {
     preset: 'jest-preset-angular',
+    // jest-preset-angular's own jsdom environment (uses the jsdom devDependency).
+    testEnvironment: 'jest-preset-angular/environments/jest-jsdom-env',
     setupFilesAfterEnv: ['<rootDir>/setup-jest.ts'],
     testPathIgnorePatterns: ['<rootDir>/node_modules/', '<rootDir>/dist/'],
     transform: {

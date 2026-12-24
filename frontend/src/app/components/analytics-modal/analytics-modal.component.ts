@@ -1,5 +1,11 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  input,
+  output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 import { AnalyticsResponse } from '../models';
 
@@ -21,16 +27,28 @@ import { AnalyticsResponse } from '../models';
         </div>
 
         @if (marketImplied()) {
-          <section class="bg-base-200 p-4 rounded-lg" data-testid="nba-team-comparison">
-            <h4 class="font-semibold text-base mb-2">Team Form &amp; Matchup</h4>
+          <section
+            class="bg-base-200 p-4 rounded-lg"
+            data-testid="nba-team-comparison"
+          >
+            <h4 class="font-semibold text-base mb-2">
+              Team Form &amp; Matchup
+            </h4>
             @if (analytics().team_comparison; as comparison) {
               <p class="text-sm text-base-content/70 mb-2">
-                Completed regular-season games before {{ comparison.before | date:'MMM d, y' }}
-                (Eastern). Source: <a class="link" href="https://www.espn.com/nba/scoreboard">ESPN NBA scores</a>.
+                Completed regular-season games before
+                {{ comparison.before | date: 'MMM d, y' }} (Eastern). Source:
+                <a class="link" href="https://www.espn.com/nba/scoreboard"
+                  >ESPN NBA scores</a
+                >.
               </p>
               @if (comparison.away.incomplete || comparison.home.incomplete) {
-                <p class="text-sm font-medium mb-2" data-testid="nba-incomplete-results">
-                  Records and averages may be incomplete. ESPN reported a tied final score that was excluded.
+                <p
+                  class="text-sm font-medium mb-2"
+                  data-testid="nba-incomplete-results"
+                >
+                  Records and averages may be incomplete. ESPN reported a tied
+                  final score that was excluded.
                 </p>
               }
               <table class="table table-sm">
@@ -56,65 +74,84 @@ import { AnalyticsResponse } from '../models';
                       <th scope="row">{{ row.label }}</th>
                       @for (side of matchupSides; track side) {
                         @let margin = comparison[side][row.key];
-                        <td>{{ margin == null ? '—' : (margin >= 0.05 ? '+' : '') + (margin | number:'1.1-1') }}</td>
+                        <td>
+                          {{
+                            margin == null
+                              ? '—'
+                              : (margin >= 0.05 ? '+' : '') +
+                                (margin | number: '1.1-1')
+                          }}
+                        </td>
                       }
                     </tr>
                   }
                   <tr>
                     <th scope="row">Latest result</th>
                     @for (side of matchupSides; track side) {
-                      <td>{{ (comparison[side].latest_result | date:'MMM d') ?? '—' }}</td>
+                      <td>
+                        {{
+                          (comparison[side].latest_result | date: 'MMM d') ??
+                            '—'
+                        }}
+                      </td>
                     }
                   </tr>
                 </tbody>
               </table>
             } @else {
-              <p class="text-sm text-base-content/70">ESPN team results are unavailable for this matchup.</p>
+              <p class="text-sm text-base-content/70">
+                ESPN team results are unavailable for this matchup.
+              </p>
             }
           </section>
         }
 
         @if (!marketImplied() || analytics().win_probability != null) {
-        <!-- Prediction -->
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h4 class="font-semibold text-base mb-2">
-            {{ marketImplied() ? 'Market Favorite' : 'Prediction' }}
-          </h4>
-          <p class="text-lg font-bold text-primary text-center">
-            {{ analytics().predicted_winner ?? 'No favorite' }}
-          </p>
-        </div>
+          <!-- Prediction -->
+          <div class="bg-base-200 p-4 rounded-lg">
+            <h4 class="font-semibold text-base mb-2">
+              {{ marketImplied() ? 'Market Favorite' : 'Prediction' }}
+            </h4>
+            <p class="text-lg font-bold text-primary text-center">
+              {{ analytics().predicted_winner ?? 'No favorite' }}
+            </p>
+          </div>
 
-        <!-- Win Probability Bar -->
-        <div class="bg-base-200 p-4 rounded-lg">
-          <h4 class="font-semibold text-base mb-3">
-            {{ marketImplied() ? 'Market-Implied Win Probability' : 'Win Probability' }}
-          </h4>
-          <div class="flex justify-between text-sm font-medium mb-1">
-            <span data-testid="away-win-pct">
-              {{ awayPct() }}%
-            </span>
-            <span data-testid="home-win-pct">
-              {{ homePct() }}%
-            </span>
-          </div>
-          <div class="w-full bg-base-300 rounded-full h-4 flex overflow-hidden">
+          <!-- Win Probability Bar -->
+          <div class="bg-base-200 p-4 rounded-lg">
+            <h4 class="font-semibold text-base mb-3">
+              {{
+                marketImplied()
+                  ? 'Market-Implied Win Probability'
+                  : 'Win Probability'
+              }}
+            </h4>
+            <div class="flex justify-between text-sm font-medium mb-1">
+              <span data-testid="away-win-pct"> {{ awayPct() }}% </span>
+              <span data-testid="home-win-pct"> {{ homePct() }}% </span>
+            </div>
             <div
-              class="bg-secondary h-4 transition-all duration-500"
-              [style.width.%]="awayPct()"
-            ></div>
-            <div
-              class="bg-primary h-4 transition-all duration-500"
-              [style.width.%]="homePct()"
-            ></div>
+              class="w-full bg-base-300 rounded-full h-4 flex overflow-hidden"
+            >
+              <div
+                class="bg-secondary h-4 transition-all duration-500"
+                [style.width.%]="awayPct()"
+              ></div>
+              <div
+                class="bg-primary h-4 transition-all duration-500"
+                [style.width.%]="homePct()"
+              ></div>
+            </div>
+            <div class="flex justify-between text-xs mt-1 text-base-content/70">
+              <span>{{ analytics().away_team }}</span>
+              <span>{{ analytics().home_team }}</span>
+            </div>
           </div>
-          <div class="flex justify-between text-xs mt-1 text-base-content/70">
-            <span>{{ analytics().away_team }}</span>
-            <span>{{ analytics().home_team }}</span>
-          </div>
-        </div>
         } @else {
-          <p class="bg-base-200 p-4 rounded-lg text-sm" data-testid="nba-market-unavailable">
+          <p
+            class="bg-base-200 p-4 rounded-lg text-sm"
+            data-testid="nba-market-unavailable"
+          >
             Market probabilities are unavailable: both moneylines are needed.
           </p>
         }
@@ -141,13 +178,16 @@ import { AnalyticsResponse } from '../models';
   `,
   // daisyUI's modal grid needs .modal-box as a direct child next to
   // .modal-backdrop, so the host element must not create its own box.
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [':host { display: contents; }'],
 })
 export class AnalyticsModalComponent {
   analytics = input.required<AnalyticsResponse>();
   close = output<void>();
 
-  marketImplied = computed(() => this.analytics().prediction_method === 'market_implied');
+  marketImplied = computed(
+    () => this.analytics().prediction_method === 'market_implied',
+  );
 
   protected readonly matchupSides = ['away', 'home'] as const;
   protected readonly nbaRecordRows = [
@@ -167,7 +207,10 @@ export class AnalyticsModalComponent {
       return (a.home_win_probability * 100).toFixed(1);
     }
     if (a.win_probability == null) return null;
-    const prob = a.predicted_winner === a.home_team ? a.win_probability : 1 - a.win_probability;
+    const prob =
+      a.predicted_winner === a.home_team
+        ? a.win_probability
+        : 1 - a.win_probability;
     return (prob * 100).toFixed(1);
   });
 
@@ -177,11 +220,14 @@ export class AnalyticsModalComponent {
       return (a.away_win_probability * 100).toFixed(1);
     }
     if (a.win_probability == null) return null;
-    const prob = a.predicted_winner === a.away_team ? a.win_probability : 1 - a.win_probability;
+    const prob =
+      a.predicted_winner === a.away_team
+        ? a.win_probability
+        : 1 - a.win_probability;
     return (prob * 100).toFixed(1);
   });
 
   keyFactorEntries = computed(() =>
-    Object.entries(this.analytics().key_factors ?? {})
+    Object.entries(this.analytics().key_factors ?? {}),
   );
 }

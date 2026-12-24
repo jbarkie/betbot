@@ -1,22 +1,29 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Toast, ToastService } from './toast.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-    selector: 'app-toast',
-    standalone: true,
-    imports: [CommonModule],
-    template: `
+  selector: 'app-toast',
+  standalone: true,
+  imports: [CommonModule],
+  template: `
     @if (toast) {
       <div class="toast toast-bottom toast-end">
-        <div [ngClass]="{'alert-success': toast.type === 'success', 'alert-error': toast.type === 'error'}" class="alert">
+        <div
+          [ngClass]="{
+            'alert-success': toast.type === 'success',
+            'alert-error': toast.type === 'error',
+          }"
+          class="alert"
+        >
           <span>{{ toast.message }}</span>
         </div>
       </div>
     }
-    `,
-    styles: ``
+  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: ``,
 })
 export class ToastComponent {
   toast: Toast | null = null;
@@ -25,7 +32,7 @@ export class ToastComponent {
   constructor(private toastService: ToastService) {}
 
   ngOnInit() {
-    this.subscription = this.toastService.toast$.subscribe(toast => {
+    this.subscription = this.toastService.toast$.subscribe((toast) => {
       this.toast = toast;
       setTimeout(() => {
         this.toast = null;

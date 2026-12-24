@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { ThemeService } from '../../../services/theme/theme.service';
 
@@ -19,6 +19,7 @@ import { ThemeService } from '../../../services/theme/theme.service';
       </label>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: ``,
 })
 export class ThemeToggleComponent {

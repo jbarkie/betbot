@@ -1,5 +1,12 @@
 import { CommonModule, DatePipe } from '@angular/common';
-import { Component, inject, input, OnInit, Signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  OnInit,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { AuthStore } from '../../services/auth/auth.store';
 import { AlertMessageComponent } from '../alert-message/alert-message.component';
 import { GamesListComponent } from '../games-list/games-list.component';
@@ -15,11 +22,11 @@ import { Game } from '../models';
           class="join-item btn"
           (click)="previousDay()"
           [disabled]="isCurrentDate()"
-          >
+        >
           «
         </button>
         <button class="join-item btn">
-          {{ selectedDate | date : 'EEEE, MMMM d' }}
+          {{ selectedDate | date: 'EEEE, MMMM d' }}
         </button>
         <button class="join-item btn" (click)="nextDay()">»</button>
       </div>
@@ -33,7 +40,8 @@ import { Game } from '../models';
     } @else {
       <app-alert-message message="You must be logged in to access this page." />
     }
-    `,
+  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   imports: [DatePipe, CommonModule, GamesListComponent, AlertMessageComponent],
 })
 export class SportWrapperComponent implements OnInit {
@@ -53,14 +61,14 @@ export class SportWrapperComponent implements OnInit {
 
   previousDay() {
     this.selectedDate = new Date(
-      this.selectedDate.getTime() - 24 * 60 * 60 * 1000
+      this.selectedDate.getTime() - 24 * 60 * 60 * 1000,
     );
     this.loadGames();
   }
 
   nextDay() {
     this.selectedDate = new Date(
-      this.selectedDate.getTime() + 24 * 60 * 60 * 1000
+      this.selectedDate.getTime() + 24 * 60 * 60 * 1000,
     );
     this.loadGames();
   }

@@ -1,5 +1,10 @@
-
-import { Component, EventEmitter, inject, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  inject,
+  Output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -33,11 +38,9 @@ import { LoginError } from '../models';
             formControlName="username"
             placeholder="Username"
             class="input input-bordered w-full"
-            />
+          />
           @if (isInvalid('username')) {
-            <p class="text-error mt-1">
-              Username is required.
-            </p>
+            <p class="text-error mt-1">Username is required.</p>
           }
         </div>
         <div class="form-control mt-2">
@@ -52,11 +55,9 @@ import { LoginError } from '../models';
             formControlName="password"
             placeholder="Password"
             class="input input-bordered w-full mt-2"
-            />
+          />
           @if (isInvalid('password')) {
-            <p class="text-error mt-1">
-              Password is required.
-            </p>
+            <p class="text-error mt-1">Password is required.</p>
           }
         </div>
         <div class="modal-action">
@@ -64,30 +65,35 @@ import { LoginError } from '../models';
             Need an account?
             <a (click)="onRegisterLinkClick()" routerLink="/register"
               >Register here</a
-              >
-            </p>
-            <button
-              type="submit"
-              class="btn btn-primary"
-              [disabled]="loginForm.invalid"
-              >
-              Login
-            </button>
-            <button
-              type="button"
-              class="btn"
-              data-testid="cancel-login"
-              (click)="closeModal.emit()"
-              >
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
-    `,
+            >
+          </p>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="loginForm.invalid"
+          >
+            Login
+          </button>
+          <button
+            type="button"
+            class="btn"
+            data-testid="cancel-login"
+            (click)="closeModal.emit()"
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  `,
   // daisyUI's modal grid needs .modal-box as a direct child next to
   // .modal-backdrop, so the host element must not create its own box.
-  styles: `:host { display: contents; }`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styles: `
+    :host {
+      display: contents;
+    }
+  `,
 })
 export class LoginComponent {
   loginForm: FormGroup;
@@ -127,7 +133,8 @@ export class LoginComponent {
     if (error.status === 401) {
       errorMessage = 'Invalid username or password.';
     } else if (error.status === 429) {
-      errorMessage = 'Too many failed login attempts. Please try again in a few minutes.';
+      errorMessage =
+        'Too many failed login attempts. Please try again in a few minutes.';
     }
     this.toastService.showError(errorMessage);
     this.loginForm.reset();

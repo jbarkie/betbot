@@ -1,4 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  inject,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 
 import {
   FormBuilder,
@@ -30,13 +35,11 @@ import { SettingsRequest } from '../models';
                   type="email"
                   class="input input-bordered w-full max-w-md"
                   formControlName="email"
-                  />
+                />
                 @if (isInvalid('email')) {
                   <div class="text-error mt-1">
                     @if (settingsForm.get('email')?.hasError('email')) {
-                      <p>
-                        Please enter a valid email address.
-                      </p>
+                      <p>Please enter a valid email address.</p>
                     }
                   </div>
                 }
@@ -49,7 +52,7 @@ import { SettingsRequest } from '../models';
                   type="text"
                   class="input input-bordered w-full max-w-md"
                   formControlName="username"
-                  />
+                />
               </div>
               <div class="form-control">
                 <label class="label">
@@ -59,14 +62,11 @@ import { SettingsRequest } from '../models';
                   type="password"
                   class="input input-bordered w-full max-w-md"
                   formControlName="password"
-                  />
+                />
                 @if (isInvalid('password')) {
                   <div class="text-error mt-1">
                     @if (settingsForm.get('password')?.hasError('minlength')) {
-                      <p
-                        >
-                        Password must be at least 8 characters.
-                      </p>
+                      <p>Password must be at least 8 characters.</p>
                     }
                   </div>
                 }
@@ -74,7 +74,7 @@ import { SettingsRequest } from '../models';
             </div>
           </div>
         </div>
-    
+
         <!-- Preferences Section -->
         <div class="card bg-base-100 shadow-xl mb-6">
           <div class="card-body">
@@ -87,33 +87,32 @@ import { SettingsRequest } from '../models';
                     type="checkbox"
                     class="toggle"
                     formControlName="emailNotifications"
-                    />
+                  />
                 </label>
               </div>
               <app-theme-toggle />
             </div>
           </div>
         </div>
-    
+
         <!-- Save Button -->
         <div class="mt-6 flex justify-end">
           <button
             class="btn btn-primary"
             type="submit"
             [disabled]="settingsForm.invalid || settingsStore.isLoading()"
-            >
+          >
             @if (settingsStore.isLoading()) {
-              <span
-                class="loading loading-spinner"
-              ></span>
+              <span class="loading loading-spinner"></span>
             }
             Save Changes
           </button>
         </div>
       </form>
     </div>
-    `,
+  `,
   styles: [],
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [SettingsStore],
 })
 export class SettingsComponent implements OnInit {

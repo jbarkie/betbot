@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'app-about',
@@ -29,7 +29,7 @@ import { Component } from '@angular/core';
                 <li>Historical performance data and trends</li>
               </ul>
             </div>
-            
+
             <div>
               <h2 class="text-2xl font-semibold mb-3">Supported Sports</h2>
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -39,7 +39,11 @@ import { Component } from '@angular/core';
                       <h3 class="font-bold">NBA</h3>
                       <p>National Basketball Association</p>
                     </div>
-                    <img src="assets/img/logos/nba.png" alt="NBA logo" class="h-10 w-10 object-contain" />
+                    <img
+                      src="assets/img/logos/nba.png"
+                      alt="NBA logo"
+                      class="h-10 w-10 object-contain"
+                    />
                   </div>
                 </div>
                 <div class="card bg-base-200 p-4">
@@ -48,7 +52,11 @@ import { Component } from '@angular/core';
                       <h3 class="font-bold">NFL</h3>
                       <p>National Football League</p>
                     </div>
-                    <img src="assets/img/logos/nfl.png" alt="NFL logo" class="h-10 w-10 object-contain" />
+                    <img
+                      src="assets/img/logos/nfl.png"
+                      alt="NFL logo"
+                      class="h-10 w-10 object-contain"
+                    />
                   </div>
                 </div>
                 <div class="card bg-base-200 p-4">
@@ -57,7 +65,11 @@ import { Component } from '@angular/core';
                       <h3 class="font-bold">MLB</h3>
                       <p>Major League Baseball</p>
                     </div>
-                    <img src="assets/img/logos/mlb.png" alt="MLB logo" class="h-10 w-10 object-contain" />
+                    <img
+                      src="assets/img/logos/mlb.png"
+                      alt="MLB logo"
+                      class="h-10 w-10 object-contain"
+                    />
                   </div>
                 </div>
                 <div class="card bg-base-200 p-4">
@@ -66,17 +78,21 @@ import { Component } from '@angular/core';
                       <h3 class="font-bold">NHL</h3>
                       <p>National Hockey League</p>
                     </div>
-                    <img src="assets/img/logos/nhl.png" alt="NHL logo" class="h-10 w-10 object-contain" />
+                    <img
+                      src="assets/img/logos/nhl.png"
+                      alt="NHL logo"
+                      class="h-10 w-10 object-contain"
+                    />
                   </div>
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: ``,
 })
 export class AboutComponent {}

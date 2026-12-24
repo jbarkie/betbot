@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { PageHeaderComponent } from './components/page-header/page-header.component';
 import { ToastComponent } from './components/toast/toast.component';
@@ -16,6 +16,7 @@ import { ThemeService } from './services/theme/theme.service';
     </main>
     <app-toast />
   </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [],
 })
 export class AppComponent {

@@ -1,4 +1,13 @@
-import { Component, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Game, AnalyticsResponse } from '../models';
 import { AnalyticsService } from '../../services/analytics/analytics.service';
 import { firstValueFrom } from 'rxjs';
@@ -29,10 +38,10 @@ import { AnalyticsModalComponent } from '../analytics-modal/analytics-modal.comp
           <p>{{ game().time | gameTime }}</p>
         </div>
         @if (game().homeOdds === '' && game().awayOdds === '') {
-        <p class="text-md">No odds available</p>
+          <p class="text-md">No odds available</p>
         } @else {
-        <p>{{ game().awayTeam }} ML: {{ game().awayOdds }}</p>
-        <p>{{ game().homeTeam }} ML: {{ game().homeOdds }}</p>
+          <p>{{ game().awayTeam }} ML: {{ game().awayOdds }}</p>
+          <p>{{ game().homeTeam }} ML: {{ game().homeOdds }}</p>
         }
         <div class="card-actions justify-end">
           <button
@@ -42,14 +51,19 @@ import { AnalyticsModalComponent } from '../analytics-modal/analytics-modal.comp
             [disabled]="isAnalyzing()"
           >
             @if (isAnalyzing()) {
-            <span class="loading loading-spinner loading-sm"></span>
-            } Analyze
+              <span class="loading loading-spinner loading-sm"></span>
+            }
+            Analyze
           </button>
         </div>
         @if (analyticsError(); as message) {
-        <p role="alert" data-testid="analytics-error" class="text-sm text-error">
-          {{ message }}
-        </p>
+          <p
+            role="alert"
+            data-testid="analytics-error"
+            class="text-sm text-error"
+          >
+            {{ message }}
+          </p>
         }
       </div>
       <figure>
@@ -71,15 +85,16 @@ import { AnalyticsModalComponent } from '../analytics-modal/analytics-modal.comp
       (close)="closeAnalyticsModal()"
     >
       @if (analyticsData(); as analytics) {
-      <app-analytics-modal
-        [analytics]="analytics"
-        (close)="analyticsDialog.close()"
-      ></app-analytics-modal>
+        <app-analytics-modal
+          [analytics]="analytics"
+          (close)="analyticsDialog.close()"
+        ></app-analytics-modal>
       }
       <form method="dialog" class="modal-backdrop">
         <button tabindex="-1">Close</button>
       </form>
     </dialog>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [],
 })
 export class GameComponent {
@@ -90,7 +105,8 @@ export class GameComponent {
   analyticsData = signal<AnalyticsResponse | null>(null);
   analyticsError = signal<string | null>(null);
 
-  private analyticsDialog = viewChild.required<ElementRef<HTMLDialogElement>>('analyticsDialog');
+  private analyticsDialog =
+    viewChild.required<ElementRef<HTMLDialogElement>>('analyticsDialog');
 
   constructor() {
     // Open the dialog once analytics arrive; closing it clears them.
@@ -124,12 +140,14 @@ export class GameComponent {
       const response = await firstValueFrom(
         this.analyticsService.analyze(
           { gameId: this.game().id },
-          this.game().sport
-        )
+          this.game().sport,
+        ),
       );
       this.analyticsData.set(response);
     } catch {
-      this.analyticsError.set('Game analytics are unavailable. Please try again.');
+      this.analyticsError.set(
+        'Game analytics are unavailable. Please try again.',
+      );
     } finally {
       this.isAnalyzing.set(false);
     }

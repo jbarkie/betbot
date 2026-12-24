@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AuthStore } from '../../services/auth/auth.store';
 
 @Component({
@@ -33,13 +33,18 @@ import { AuthStore } from '../../services/auth/auth.store';
             Our platform provides you with powerful tools and real-time data to
             make informed decisions and stay ahead of the game.
           </p>
-          <button class="btn btn-primary btn-lg" (click)="showRegistration()" [disabled]="showRegistrationDisabled()">
+          <button
+            class="btn btn-primary btn-lg"
+            (click)="showRegistration()"
+            [disabled]="showRegistrationDisabled()"
+          >
             Login or Register Now!
           </button>
         </div>
       </div>
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [],
 })
 export class HomeComponent {

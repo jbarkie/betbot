@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { SportWrapperComponent } from '../sport-wrapper/sport-wrapper.component';
 import { NHLStore } from '../../services/sports/sports.store';
 
@@ -15,6 +15,7 @@ import { NHLStore } from '../../services/sports/sports.store';
       [dateChange]="handleDateChange"
     ></app-sport-wrapper>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: ``,
 })
 export class NhlComponent {

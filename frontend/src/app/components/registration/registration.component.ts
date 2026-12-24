@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormGroup,
@@ -26,7 +26,7 @@ import { AuthStore } from '../../services/auth/auth.store';
       [formGroup]="registration"
       class="mx-auto w-96"
       (ngSubmit)="onSubmit()"
-      >
+    >
       <div class="form-control">
         <label class="label" for="register-username">
           <span class="label-text">Username</span>
@@ -42,13 +42,11 @@ import { AuthStore } from '../../services/auth/auth.store';
           placeholder="Username"
           class="input input-bordered w-full"
           required
-          />
+        />
         @if (isInvalid(username)) {
           <div>
             @if (username?.hasError('required')) {
-              <p class="text-error mt-1">
-                Username is required.
-              </p>
+              <p class="text-error mt-1">Username is required.</p>
             }
           </div>
         }
@@ -66,13 +64,11 @@ import { AuthStore } from '../../services/auth/auth.store';
           placeholder="Johnny"
           class="input input-bordered w-full mt-2"
           required
-          />
+        />
         @if (isInvalid(firstName)) {
           <div>
             @if (firstName?.hasError('required')) {
-              <p class="text-error mt-1">
-                First name is required.
-              </p>
+              <p class="text-error mt-1">First name is required.</p>
             }
           </div>
         }
@@ -90,13 +86,11 @@ import { AuthStore } from '../../services/auth/auth.store';
           placeholder="Appleseed"
           class="input input-bordered w-full mt-2"
           required
-          />
+        />
         @if (isInvalid(lastName)) {
           <div>
             @if (lastName?.hasError('required')) {
-              <p class="text-error mt-1">
-                Last name is required.
-              </p>
+              <p class="text-error mt-1">Last name is required.</p>
             }
           </div>
         }
@@ -114,18 +108,14 @@ import { AuthStore } from '../../services/auth/auth.store';
           placeholder="Email"
           class="input input-bordered w-full mt-2"
           required
-          />
+        />
         @if (isInvalid(email)) {
           <div>
             @if (email?.hasError('required')) {
-              <p class="text-error mt-1">
-                Email is required.
-              </p>
+              <p class="text-error mt-1">Email is required.</p>
             }
             @if (email?.hasError('email')) {
-              <p class="text-error mt-1">
-                Please enter a valid email address.
-              </p>
+              <p class="text-error mt-1">Please enter a valid email address.</p>
             }
           </div>
         }
@@ -143,13 +133,11 @@ import { AuthStore } from '../../services/auth/auth.store';
           placeholder="Password"
           class="input input-bordered w-full mt-2"
           required
-          />
+        />
         @if (isInvalid(password)) {
           <div>
             @if (password?.hasError('required')) {
-              <p class="text-error mt-1">
-                Password is required.
-              </p>
+              <p class="text-error mt-1">Password is required.</p>
             }
             @if (password?.hasError('minlength')) {
               <p class="text-error mt-1">
@@ -172,29 +160,19 @@ import { AuthStore } from '../../services/auth/auth.store';
           placeholder="Confirm Password"
           class="input input-bordered w-full mt-2"
           required
-          />
+        />
         @if (isInvalid(confirmPassword)) {
           <div>
             @if (confirmPassword?.hasError('required')) {
-              <p
-                class="text-error mt-1"
-                >
-                Password confirmation is required.
-              </p>
+              <p class="text-error mt-1">Password confirmation is required.</p>
             }
             @if (confirmPassword?.hasError('minlength')) {
-              <p
-                class="text-error mt-1"
-                >
+              <p class="text-error mt-1">
                 Password must be at least 8 characters.
               </p>
             }
             @if (confirmPassword?.hasError('passwordMismatch')) {
-              <p
-                class="text-error mt-1"
-                >
-                Passwords must match.
-              </p>
+              <p class="text-error mt-1">Passwords must match.</p>
             }
           </div>
         }
@@ -203,11 +181,12 @@ import { AuthStore } from '../../services/auth/auth.store';
         type="submit"
         class="btn btn-primary mt-6 float-right"
         [disabled]="registration.invalid"
-        >
+      >
         Register
       </button>
     </form>
-    `,
+  `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: ``,
 })
 export class RegistrationComponent {
@@ -230,7 +209,7 @@ export class RegistrationComponent {
         ]),
         confirmPassword: new FormControl(''),
       },
-      { validators: this.passwordMatchValidator() }
+      { validators: this.passwordMatchValidator() },
     );
   }
 

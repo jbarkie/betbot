@@ -1,10 +1,69 @@
 """
 Feature enginering utilities for MLB game predictions.
 """
+from bisect import bisect_left
 from datetime import datetime
-from typing import Dict, Optional
+from typing import Dict, Optional, Union
 import numpy as np
 import pandas as pd
+
+
+class TeamDateIndex:
+    """
+    Rows of a (team_id, date) frame grouped by team in date order, so the latest
+    row before a date is a binary search instead of a scan of the whole frame.
+    """
+    def __init__(self, df: pd.DataFrame):
+        self._teams = {}
+        if df.empty:
+            return
+        df = df.assign(date=pd.to_datetime(df['date'])).dropna(subset=['date'])
+        # Stable sort: rows sharing a date (doubleheaders) keep their input order.
+        for team_id, rows in df.sort_values('date', kind='stable').groupby('team_id'):
+            self._teams[team_id] = (rows['date'].tolist(), rows)
+
+    @classmethod
+    def of(cls, data: Union[pd.DataFrame, 'TeamDateIndex']) -> 'TeamDateIndex':
+        """Return data unchanged if already indexed, otherwise index it."""
+        return data if isinstance(data, cls) else cls(data)
+
+    def latest_before(self, team_id: int, cutoff: datetime) -> Dict:
+        """Return the team's last row dated strictly before cutoff, or {}."""
+        dates, rows = self._teams.get(team_id, ((), None))
+        position = bisect_left(dates, pd.Timestamp(cutoff))
+        return rows.iloc[position - 1].to_dict() if position else {}
+
+
+class MatchupIndex:
+    """
+    Completed games grouped by the pair of teams, in date order, regardless of
+    which team was at home.
+    """
+    def __init__(self, schedule_df: pd.DataFrame):
+        self._matchups = {}
+        games = schedule_df[schedule_df['status'] == 'Final']
+        games = games.assign(date=pd.to_datetime(games['date'])).dropna(subset=['date'])
+        games = games.sort_values('date', kind='stable')
+        for date, home, away, home_score, away_score in zip(
+            games['date'], games['home_team_id'], games['away_team_id'],
+            games['home_score'], games['away_score']
+        ):
+            winner = home if home_score > away_score else away if away_score > home_score else None
+            dates, winners = self._matchups.setdefault(frozenset((home, away)), ([], []))
+            dates.append(date)
+            winners.append(winner)
+
+    @classmethod
+    def of(cls, data: Union[pd.DataFrame, 'MatchupIndex']) -> 'MatchupIndex':
+        """Return data unchanged if already indexed, otherwise index it."""
+        return data if isinstance(data, cls) else cls(data)
+
+    def recent_winners(self, team_a: int, team_b: int, cutoff: datetime, limit: int) -> list:
+        """Winning team ids of the last `limit` meetings strictly before cutoff."""
+        dates, winners = self._matchups.get(frozenset((team_a, team_b)), ((), []))
+        position = bisect_left(dates, pd.Timestamp(cutoff))
+        return winners[max(0, position - limit):position]
+
 
 class GameFeatureGenerator:
     """
@@ -30,15 +89,19 @@ class GameFeatureGenerator:
         home_team_id: int,
         away_team_id: int,
         game_date: datetime,
-        rolling_stats: pd.DataFrame,
-        offensive_stats: pd.DataFrame,
-        defensive_stats: pd.DataFrame,
-        schedule_df: pd.DataFrame,
+        rolling_stats: Union[pd.DataFrame, TeamDateIndex],
+        offensive_stats: Union[pd.DataFrame, TeamDateIndex],
+        defensive_stats: Union[pd.DataFrame, TeamDateIndex],
+        schedule_df: Union[pd.DataFrame, MatchupIndex],
         home_pitcher: Optional[Dict] = None,
         away_pitcher: Optional[Dict] = None
     ) -> Dict[str, float]:
         """
         Generate features for a single game.
+
+        The frame arguments may also be passed pre-indexed (TeamDateIndex for the
+        three stats frames, MatchupIndex for the schedule). Do that when calling
+        in a loop; plain frames are re-indexed on every call.
 
         Args:
             home_team_id: ID of the home team
@@ -147,7 +210,7 @@ class GameFeatureGenerator:
         self,
         team_id: int,
         game_date: datetime,
-        rolling_stats: pd.DataFrame
+        rolling_stats: Union[pd.DataFrame, TeamDateIndex]
     ) -> Dict[str, float]:
         """
         Get the most recent rolling statistics for a team prior to a given date.
@@ -160,19 +223,14 @@ class GameFeatureGenerator:
         Returns:
             Dictionary containing recent statistics for given team
         """
-        team_stats = rolling_stats[
-            (rolling_stats['team_id'] == team_id) &
-            (rolling_stats['date'] < game_date)
-        ].sort_values('date')
-        
-        return team_stats.iloc[-1].to_dict() if not team_stats.empty else {}
+        return TeamDateIndex.of(rolling_stats).latest_before(team_id, game_date)
     
     def _get_head_to_head_features(
         self,
         home_team_id: int,
         away_team_id: int,
         game_date: datetime,
-        schedule_df: pd.DataFrame
+        schedule_df: Union[pd.DataFrame, MatchupIndex]
     ) -> Dict[str, float]:
         """
         Calculate head-to-head statistics between two teams.
@@ -186,61 +244,30 @@ class GameFeatureGenerator:
         Returns:
             Dictionary containing head-to-head statistics
         """
-        df_home_team_col = schedule_df['home_team_id']
-        df_away_team_col = schedule_df['away_team_id']
-        h2h_games = schedule_df[
-            (
-                ((df_home_team_col == home_team_id) & (df_away_team_col == away_team_id)) |
-                ((df_home_team_col == away_team_id) & (df_away_team_col == home_team_id))
-            ) &
-            (schedule_df['date'] < game_date) &
-            (schedule_df['status'] == 'Final')
-        ].sort_values('date').tail(self.head_to_head_window)
+        winners = MatchupIndex.of(schedule_df).recent_winners(
+            home_team_id, away_team_id, game_date, self.head_to_head_window
+        )
+        games_played = len(winners)
 
-        if h2h_games.empty:
+        if not games_played:
             return {
                 'home_win_pct': 0.0,
                 'away_win_pct': 0.0,
                 'games_played': 0
             }
 
-        home_wins = self._calculate_wins(home_team_id, h2h_games)
-        away_wins = self._calculate_wins(away_team_id, h2h_games)
-
-        games_played = len(h2h_games)
-
         return {
-            'home_win_pct': round(home_wins / games_played, 3),
-            'away_win_pct': round(away_wins / games_played, 3),
+            'home_win_pct': round(winners.count(home_team_id) / games_played, 3),
+            'away_win_pct': round(winners.count(away_team_id) / games_played, 3),
             'games_played': games_played
         }
-    
-    def _calculate_wins(
-        self,
-        team_id: int,
-        h2h_games: pd.DataFrame
-    ) -> int:
-        """
-        Calculates head-to-head wins for a given team.
-
-        Args:
-            team_id: ID of the team
-            h2h_games: DataFrame containing head-to-head matchups
-
-        Returns:
-            Total number of wins for the team in the head-to-head matchups
-        """
-        return sum(
-            (h2h_games['home_team_id'] == team_id) & (h2h_games['home_score'] > h2h_games['away_score']) |
-            (h2h_games['away_team_id'] == team_id) & (h2h_games['away_score'] > h2h_games['home_score'])
-        )
     
     def _get_current_season_stats(
         self,
         team_id: int,
         game_date: datetime,
-        offensive_stats: pd.DataFrame,
-        defensive_stats: pd.DataFrame
+        offensive_stats: Union[pd.DataFrame, TeamDateIndex],
+        defensive_stats: Union[pd.DataFrame, TeamDateIndex]
     ) -> Dict[str, float]:
         """
         Get the latest cumulative snapshot for a team from the game's own season,
@@ -260,30 +287,18 @@ class GameFeatureGenerator:
         # Compare calendar dates: a midnight snapshot from the game's own day must
         # not qualify just because the game starts later that day.
         game_day = pd.Timestamp(game_date).normalize()
-        offense_days = pd.to_datetime(offensive_stats['date']).dt.normalize()
-        defense_days = pd.to_datetime(defensive_stats['date']).dt.normalize()
-        team_offense = offensive_stats[
-            (offensive_stats['team_id'] == team_id) &
-            (offense_days < game_day) &
-            (offense_days.dt.year == game_day.year)
-        ].sort_values('date')
-        team_defense = defensive_stats[
-            (defensive_stats['team_id'] == team_id) &
-            (defense_days < game_day) &
-            (defense_days.dt.year == game_day.year)
-        ].sort_values('date')
+        latest_offense = TeamDateIndex.of(offensive_stats).latest_before(team_id, game_day)
+        latest_defense = TeamDateIndex.of(defensive_stats).latest_before(team_id, game_day)
 
         stats = {}
-        if not team_offense.empty:
-            latest_offense = team_offense.iloc[-1]
+        if latest_offense and latest_offense['date'].year == game_day.year:
             stats.update({
                 'team_batting_average': latest_offense.get('team_batting_average', 0.0),
                 'on_base_percentage': latest_offense.get('on_base_percentage', 0.0),
                 'slugging_percentage': latest_offense.get('slugging_percentage', 0.0)
             })
 
-        if not team_defense.empty:
-            latest_defense = team_defense.iloc[-1]
+        if latest_defense and latest_defense['date'].year == game_day.year:
             stats.update({
                 'team_era': latest_defense.get('team_era', 0.0),
                 'whip': latest_defense.get('whip', 0.0),

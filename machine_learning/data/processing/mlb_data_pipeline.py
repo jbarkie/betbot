@@ -4,7 +4,9 @@ Data pipeline utilities for MLB data used to make predictions on game outcomes.
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 import pandas as pd
-from machine_learning.analysis.mlb_feature_engineering import GameFeatureGenerator
+from machine_learning.analysis.mlb_feature_engineering import (
+    GameFeatureGenerator, MatchupIndex, TeamDateIndex
+)
 from machine_learning.analysis.mlb_time_series import TeamTimeSeriesAnalyzer
 
 # Starting pitcher feature columns produced when pitcher stats are supplied.
@@ -162,6 +164,12 @@ class MLBDataPipeline:
             (schedule_df['status'] == 'Final')
         ].copy()
 
+        # Index once up front; scanning these frames for every game is quadratic.
+        rolling_index = TeamDateIndex(rolling_stats)
+        offensive_index = TeamDateIndex(offensive_stats_df)
+        defensive_index = TeamDateIndex(defensive_stats_df)
+        matchup_index = MatchupIndex(schedule_df)
+
         game_features = []
         for _, game in training_games.iterrows():
             home_team_id = game['home_team_id']
@@ -169,8 +177,8 @@ class MLBDataPipeline:
             game_date = game['date']  # Already a Timestamp after pd.to_datetime conversion
             game_id = game.get('game_id', None)
 
-            latest_home_stats = self.feature_generator._get_recent_stats(home_team_id, game_date, rolling_stats)
-            latest_away_stats = self.feature_generator._get_recent_stats(away_team_id, game_date, rolling_stats)
+            latest_home_stats = self.feature_generator._get_recent_stats(home_team_id, game_date, rolling_index)
+            latest_away_stats = self.feature_generator._get_recent_stats(away_team_id, game_date, rolling_index)
 
             if (latest_home_stats.get('games_played', 0) < self.min_games_threshold or
                     latest_away_stats.get('games_played', 0) < self.min_games_threshold):
@@ -180,10 +188,10 @@ class MLBDataPipeline:
                 home_team_id=home_team_id,
                 away_team_id=away_team_id,
                 game_date=game_date,
-                rolling_stats=rolling_stats,
-                offensive_stats=offensive_stats_df,
-                defensive_stats=defensive_stats_df,
-                schedule_df=schedule_df,
+                rolling_stats=rolling_index,
+                offensive_stats=offensive_index,
+                defensive_stats=defensive_index,
+                schedule_df=matchup_index,
                 home_pitcher=pitcher_lookup.get(
                     (_normalize_game_id(game_id), int(home_team_id))),
                 away_pitcher=pitcher_lookup.get(

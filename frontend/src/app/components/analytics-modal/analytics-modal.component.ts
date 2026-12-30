@@ -26,8 +26,13 @@ import { AnalyticsResponse } from '../models';
             @if (analytics().team_comparison; as comparison) {
               <p class="text-sm text-base-content/70 mb-2">
                 Completed regular-season games before {{ comparison.before | date:'MMM d, y' }}
-                (Eastern). Source: <a class="link" href="https://www.espn.com/nba/scoreboard">ESPN NBA scores</a>.
+                (Eastern). Source: <a class="link" [href]="'https://www.espn.com/' + league().toLowerCase() + '/scoreboard'">ESPN {{ league() }} scores</a>.
               </p>
+              @if (league() === 'NFL') {
+                <p>Wins–losses–ties.</p>
+              } @else if (league() === 'NHL') {
+                <p>Losses include overtime and shootouts. Margins are in goals.</p>
+              }
               @if (comparison.away.incomplete || comparison.home.incomplete) {
                 <p class="text-sm font-medium mb-2" data-testid="nba-incomplete-results">
                   Records and averages may be incomplete. ESPN reported a tied final score that was excluded.
@@ -47,7 +52,7 @@ import { AnalyticsResponse } from '../models';
                       <th scope="row">{{ row.label }}</th>
                       @for (side of matchupSides; track side) {
                         @let record = comparison[side][row.key];
-                        <td>{{ record.wins }}–{{ record.losses }}</td>
+                        <td>{{ record.wins }}–{{ record.losses }}@if (league() === 'NFL') {–{{ record.ties ?? 0 }}}</td>
                       }
                     </tr>
                   }
@@ -90,6 +95,7 @@ import { AnalyticsResponse } from '../models';
           <h4 class="font-semibold text-base mb-3">
             {{ marketImplied() ? 'Market-Implied Win Probability' : 'Win Probability' }}
           </h4>
+          @if (league() === "NFL") { <p>Two-way odds exclude ties.</p> }
           <div class="flex justify-between text-sm font-medium mb-1">
             <span data-testid="away-win-pct">
               {{ awayPct() }}%
@@ -147,6 +153,7 @@ export class AnalyticsModalComponent {
   analytics = input.required<AnalyticsResponse>();
   close = output<void>();
 
+  league = computed(() => this.analytics().league ?? 'NBA');
   marketImplied = computed(() => this.analytics().prediction_method === 'market_implied');
 
   protected readonly matchupSides = ['away', 'home'] as const;
@@ -157,8 +164,8 @@ export class AnalyticsModalComponent {
     { key: 'head_to_head_record', label: 'Season head-to-head' },
   ] as const;
   protected readonly nbaMarginRows = [
-    { key: 'season_margin', label: 'Season point margin / game' },
-    { key: 'recent_margin', label: 'Last 10 point margin / game' },
+    { key: 'season_margin', label: 'Season margin / game' },
+    { key: 'recent_margin', label: 'Last 10 margin / game' },
   ] as const;
 
   homePct = computed(() => {

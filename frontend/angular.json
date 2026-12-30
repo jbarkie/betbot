@@ -30,6 +30,12 @@
             "scripts": []
           },
           "configurations": {
+            "preview": {
+              "browser": "src/preview.ts",
+              "tsConfig": "tsconfig.preview.json",
+              "outputPath": "dist/preview",
+              "assets": []
+            },
             "production": {
               "budgets": [
                 {

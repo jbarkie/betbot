@@ -124,3 +124,27 @@ jobs:
           exit 1
         fi
         echo "All checks passed"
+  matchup-preview:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@8ade135a41bc03ea155e62e844d188df1ea18608
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Build offline matchup preview
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build -- --configuration preview
+          python3 preview.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: matchup-preview
+          path: frontend/dist/preview/review.html
+          if-no-files-found: error
+          retention-days: 14

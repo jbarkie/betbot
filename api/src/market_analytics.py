@@ -4,9 +4,9 @@ from typing import Optional
 
 from fastapi import HTTPException
 
-from api.src.models.nba_analytics import NbaAnalyticsResponse
+from api.src.models.market_analytics import MarketAnalyticsResponse
 from api.src.models.tables import Odds
-from api.src.nba_results import get_nba_team_comparison
+from api.src.team_results import get_team_comparison
 from shared.database import connect_to_db
 
 
@@ -18,23 +18,23 @@ def _implied_probability(moneyline: Optional[str]) -> Optional[float]:
     return 100 / (price + 100) if price > 0 else -price / (100 - price)
 
 
-def _read_game(game_id: str) -> Odds:
+def _read_game(game_id: str, league: str) -> Odds:
     with connect_to_db() as session:
-        game = session.query(Odds).filter_by(id=game_id, sport="NBA").one_or_none()
+        game = session.query(Odds).filter_by(id=game_id, sport=league).one_or_none()
         if game is None:
-            raise HTTPException(status_code=404, detail="NBA game not found")
+            raise HTTPException(status_code=404, detail=f"{league} game not found")
         return game
 
 
-async def get_nba_game_analytics(game_id: str) -> NbaAnalyticsResponse:
-    game = await asyncio.to_thread(_read_game, game_id)
+async def get_market_analytics(game_id: str, league: str) -> MarketAnalyticsResponse:
+    game = await asyncio.to_thread(_read_game, game_id, league)
     comparison = (
-        await get_nba_team_comparison(game.home_team, game.away_team, game.time.date())
+        await get_team_comparison(game.home_team, game.away_team, game.time.date(), league)
         if game.time is not None else None
     )
 
-    analytics = NbaAnalyticsResponse(
-        id=game.id, home_team=game.home_team, away_team=game.away_team, team_comparison=comparison,
+    analytics = MarketAnalyticsResponse(
+        league=league, id=game.id, home_team=game.home_team, away_team=game.away_team, team_comparison=comparison,
     )
 
     home_implied = _implied_probability(game.home_odds)

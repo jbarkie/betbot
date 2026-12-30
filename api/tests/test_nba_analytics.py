@@ -9,7 +9,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from api.src import nba_analytics, nba_results
+from api.src import market_analytics, team_results
 from api.src.login import get_current_user
 from api.src.main import app
 from api.src.models.tables import Odds
@@ -56,19 +56,20 @@ def espn(monkeypatch):
 
     def scoreboard(request):
         team = request.url.path.split("/")[-2]
-        assert request.url.params["season"] == "2027"
+        year = 2026 if "/football/nfl/" in request.url.path else 2027
+        assert request.url.params["season"] == str(year)
         assert request.url.params["seasontype"] == "2"
         requests.append(team)
         if team not in schedules:
             return httpx.Response(503)
         return httpx.Response(200, json={
-            "requestedSeason": {"year": 2027, "type": 2},
+            "requestedSeason": {"year": year, "type": 2},
             "team": {"abbreviation": team.upper()},
             "events": schedules[team],
         })
 
-    monkeypatch.setattr(nba_results, "_cache", {})
-    monkeypatch.setattr(nba_results.httpx, "AsyncClient",
+    monkeypatch.setattr(team_results, "_cache", {})
+    monkeypatch.setattr(team_results.httpx, "AsyncClient",
                         partial(httpx.AsyncClient, transport=httpx.MockTransport(scoreboard)))
     return schedules, requests
 
@@ -79,19 +80,20 @@ def nba_client(monkeypatch, espn):
         "sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False}
     )
     Odds.__table__.create(engine)
-    monkeypatch.setattr(nba_analytics, "connect_to_db", lambda: Session(engine))
+    monkeypatch.setattr(market_analytics, "connect_to_db", lambda: Session(engine))
     monkeypatch.setitem(app.dependency_overrides, get_current_user, lambda: None)
 
-    def request(home_odds, away_odds, sport="NBA", game_id="odds-1"):
+    def request(home_odds, away_odds, sport="NBA", game_id="odds-1", route="nba",
+                home="Boston Celtics", away="Los Angeles Lakers"):
         with Session(engine) as session:
             session.merge(Odds(
-                id="odds-1", sport=sport, home_team="Boston Celtics",
-                away_team="Los Angeles Lakers", home_odds=home_odds, away_odds=away_odds,
+                id="odds-1", sport=sport, home_team=home,
+                away_team=away, home_odds=home_odds, away_odds=away_odds,
                 time=datetime(2026, 11, 18, 19),
             ))
             session.commit()
         with TestClient(app) as client:
-            return client.get("/analytics/nba/game", params={"id": game_id})
+            return client.get(f"/analytics/{route}/game", params={"id": game_id})
 
     yield request
     engine.dispose()
@@ -198,17 +200,17 @@ async def test_concurrent_matchups_share_team_fetch(monkeypatch, cancel_first):
             "events": events,
         })
 
-    monkeypatch.setattr(nba_results, "_cache", {})
-    monkeypatch.setattr(nba_results.httpx, "AsyncClient",
+    monkeypatch.setattr(team_results, "_cache", {})
+    monkeypatch.setattr(team_results.httpx, "AsyncClient",
                         partial(httpx.AsyncClient, transport=httpx.MockTransport(scoreboard)))
 
     matchup_date = date(2026, 11, 18)
-    first = asyncio.create_task(nba_results.get_nba_team_comparison(
+    first = asyncio.create_task(team_results.get_team_comparison(
         "Boston Celtics", "Los Angeles Lakers", matchup_date,
     ))
     try:
         await asyncio.wait_for(boston_started.wait(), timeout=2)
-        second = asyncio.create_task(nba_results.get_nba_team_comparison(
+        second = asyncio.create_task(team_results.get_team_comparison(
             "Boston Celtics", "Golden State Warriors", matchup_date,
         ))
         # The second matchup's other team can reach ESPN while Boston is in flight.
@@ -228,10 +230,25 @@ async def test_concurrent_matchups_share_team_fetch(monkeypatch, cancel_first):
 
 
 @pytest.mark.parametrize("sport, game_id", [("MLB", "odds-1"), ("NBA", "unknown")])
-def test_nba_analytics_only_finds_matching_nba_game(nba_client, sport, game_id):
+def test_market_analytics_only_finds_matching_nba_game(nba_client, sport, game_id):
     assert nba_client("-150", "+130", sport, game_id).status_code == 404
 
 
-def test_nba_analytics_requires_authentication():
+def test_market_analytics_requires_authentication():
     with TestClient(app) as client:
         assert client.get("/analytics/nba/game?id=odds-1").status_code == 401
+
+
+@pytest.mark.parametrize("league,home,away,score,record", [
+    ("NFL", "Buffalo Bills", "Miami Dolphins", 3, {"wins": 0, "losses": 0, "ties": 1}),
+    ("NHL", "Buffalo Sabres", "Florida Panthers", 2, {"wins": 1, "losses": 0}),
+])
+def test_market_matchup(nba_client, espn, league, home, away, score, record):
+    opponent = "MIA" if league == "NFL" else "FLA"
+    games = [_game("1", "2026-11-01T20:00Z", "BUF", opponent, 3, score)]
+    espn[0].update({"buf": games, opponent.lower(): games})
+    response = nba_client("-150", "+130", league, route=league.lower(), home=home, away=away)
+    body = response.json()
+    assert body["league"] == league
+    assert body["predicted_winner"] == home
+    assert body["team_comparison"]["home"]["head_to_head_record"] == record

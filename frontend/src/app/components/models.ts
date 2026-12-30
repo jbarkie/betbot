@@ -80,7 +80,7 @@ type NbaTeamResults = {
 };
 
 export type AnalyticsResponse = {
-  league?: 'NBA' | 'NFL' | 'NHL';
+  league?: 'NBA' | 'NFL' | 'NHL' | 'MLB';
   id: string;
   home_team: string;
   away_team: string;

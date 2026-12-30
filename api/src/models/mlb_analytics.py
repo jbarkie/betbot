@@ -15,7 +15,8 @@ class MlbAnalyticsResponse(BaseModel):
     id: str
     home_team: str
     away_team: str
-    predicted_winner: str
+    league: str = "MLB"
+    predicted_winner: Optional[str]
     win_probability: float
 
     # Enhanced analytics
@@ -29,7 +30,7 @@ class MlbAnalyticsResponse(BaseModel):
     ml_confidence: Optional[str] = None
     home_win_probability: Optional[float] = None
     away_win_probability: Optional[float] = None
-    prediction_method: Optional[str] = None  # "machine_learning" or "rule_based"
+    prediction_method: Optional[str] = None  # "machine_learning" or "rule_based" or "market_implied"
     feature_importance: Optional[Dict[str, float]] = None
 
 class ModelInfoResponse(BaseModel):

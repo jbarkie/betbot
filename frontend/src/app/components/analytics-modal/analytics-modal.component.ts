@@ -20,7 +20,9 @@ import { AnalyticsResponse } from '../models';
           </p>
         </div>
 
-        @if (marketImplied()) {
+        @if (marketImplied() && league() === 'MLB') {
+          <p>Team data unavailable. Showing market prices for this matchup.</p>
+        } @else if (marketImplied()) {
           <section class="bg-base-200 p-4 rounded-lg" data-testid="nba-team-comparison">
             <h4 class="font-semibold text-base mb-2">Team Form &amp; Matchup</h4>
             @if (analytics().team_comparison; as comparison) {

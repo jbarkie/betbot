@@ -12,6 +12,7 @@ from typing import Dict, Optional, Tuple
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from api.src.market_analytics import market_response
 from api.src.models.mlb_analytics import MlbAnalyticsResponse, TeamAnalytics
 from shared.database import connect_to_db
 from api.src.models.tables import Odds
@@ -67,7 +68,7 @@ class EnhancedMLBAnalytics:
         
         try:
             # Get the game odds record
-            game = session.query(Odds).filter_by(id=game_id).first()
+            game = session.query(Odds).filter_by(id=game_id, sport="MLB").first()
             if not game:
                 raise ValueError(f"Game with id {game_id} not found")
             
@@ -80,7 +81,9 @@ class EnhancedMLBAnalytics:
             away_team = session.query(MLBTeam).filter_by(name=away_team_name).first()
             
             if not home_team or not away_team:
-                # Fallback to basic analysis if team data is missing
+                market = market_response(game, "MLB")
+                if market.win_probability is not None:
+                    return MlbAnalyticsResponse.model_validate(market.model_dump(exclude={"team_comparison"}))
                 return self._create_basic_response(game_id, home_team_name, away_team_name, home_team, away_team)
             
             # Calculate enhanced analytics

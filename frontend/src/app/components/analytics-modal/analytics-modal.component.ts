@@ -29,7 +29,7 @@ import { AnalyticsResponse } from '../models';
                 (Eastern). Source: <a class="link" [href]="'https://www.espn.com/' + league().toLowerCase() + '/scoreboard'">ESPN {{ league() }} scores</a>.
               </p>
               @if (league() === 'NFL') {
-                <p>Wins–losses–ties. Two-way odds exclude ties.</p>
+                <p>Wins–losses–ties.</p>
               } @else if (league() === 'NHL') {
                 <p>Losses include overtime and shootouts. Margins are in goals.</p>
               }
@@ -95,6 +95,7 @@ import { AnalyticsResponse } from '../models';
           <h4 class="font-semibold text-base mb-3">
             {{ marketImplied() ? 'Market-Implied Win Probability' : 'Win Probability' }}
           </h4>
+          @if (league() === "NFL") { <p>Two-way odds exclude ties.</p> }
           <div class="flex justify-between text-sm font-medium mb-1">
             <span data-testid="away-win-pct">
               {{ awayPct() }}%

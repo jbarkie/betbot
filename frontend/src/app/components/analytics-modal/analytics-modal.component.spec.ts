@@ -39,6 +39,11 @@ describe('AnalyticsModalComponent', () => {
     }).compileComponents();
   });
 
+  it('qualifies NFL prices even when ESPN is unavailable', () => {
+    const fixture = createFixture({ ...mlAnalytics, league: 'NFL', prediction_method: 'market_implied' });
+    expect(fixture.nativeElement.textContent).toContain('Two-way odds exclude ties');
+  });
+
   it('should create', () => {
     const fixture = createFixture(mlAnalytics);
     expect(fixture.componentInstance).toBeTruthy();

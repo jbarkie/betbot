@@ -44,6 +44,12 @@ describe('AnalyticsModalComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Two-way odds exclude ties');
   });
 
+  it('shows the MLB market fallback without an ESPN comparison', () => {
+    const fixture = createFixture({ ...mlAnalytics, league: 'MLB', prediction_method: 'market_implied' });
+    expect(fixture.nativeElement.textContent).toContain('Team data unavailable');
+    expect(fixture.nativeElement.textContent).not.toContain('ESPN');
+  });
+
   it('should create', () => {
     const fixture = createFixture(mlAnalytics);
     expect(fixture.componentInstance).toBeTruthy();

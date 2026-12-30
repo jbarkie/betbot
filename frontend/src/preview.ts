@@ -48,6 +48,7 @@ class Preview {
     sample('NFL', 'Miami Dolphins', 'Buffalo Bills'),
     sample('NHL', 'Florida Panthers', 'Buffalo Sabres'),
     sample('NBA', 'Boston Celtics', 'Miami Heat'),
+    { ...sample('NBA', 'New York Yankees', 'Boston Red Sox'), league: 'MLB' as const, id: 'MLB without team data', team_comparison: null },
     { ...sample('NFL', 'Chicago Bears', 'Detroit Lions'), id: 'NFL without ESPN', team_comparison: null },
   ];
 }

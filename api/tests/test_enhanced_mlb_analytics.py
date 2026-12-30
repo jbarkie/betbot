@@ -1285,3 +1285,18 @@ class TestCreateBasicResponse:
 
 if __name__ == "__main__":
     pytest.main([__file__])
+
+
+@pytest.mark.parametrize("home,away,winner,prob", [
+    ("+130", "-150", "Visitors", 69 / 119),
+    ("-110", "-110", None, 0.5),
+])
+@patch("api.src.enhanced_mlb_analytics.connect_to_db")
+async def test_missing_roster_uses_two_sided_market(connect, home, away, winner, prob):
+    game = Mock(id="game", home_team="Hosts", away_team="Visitors", home_odds=home, away_odds=away)
+    connect.return_value.query.return_value.filter_by.return_value.first.side_effect = [game, None, None]
+    result = await EnhancedMLBAnalytics().get_enhanced_game_analytics("game")
+    assert result.prediction_method == "market_implied"
+    assert result.predicted_winner == winner
+    assert result.win_probability == pytest.approx(prob)
+    assert result.away_win_probability == pytest.approx(prob)

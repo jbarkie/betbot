@@ -66,7 +66,7 @@ export type TeamAnalytics = {
   momentum_score?: number;
 };
 
-type NbaRecord = { wins: number; losses: number };
+type NbaRecord = { wins: number; losses: number; ties?: number };
 
 type NbaTeamResults = {
   season_record: NbaRecord;
@@ -80,6 +80,7 @@ type NbaTeamResults = {
 };
 
 export type AnalyticsResponse = {
+  league?: 'NBA' | 'NFL' | 'NHL';
   id: string;
   home_team: string;
   away_team: string;
